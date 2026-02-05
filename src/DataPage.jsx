@@ -6,7 +6,7 @@ const DataPage = ({ events, setEvents }) => {
 	const [currentImage, setCurrentImage] = useState(null);
 
 	const handleDelete = (id) => {
-		setEvents(events.filter(ev => ev.id !== id));
+		setEvents((prev) => prev.filter((ev) => ev.id !== id));
 	};
 
 	const handleDownload = (image, filename) => {
