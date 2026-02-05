@@ -1,60 +1,44 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-
 const StateContext = createContext();
+export const useStateContext = () => useContext(StateContext);
 
-export const useStateContext = () => {
-	return useContext(StateContext);
+const getLocal = (key, defaultValue) => {
+  const item = localStorage.getItem(key);
+  try {
+    return item ? JSON.parse(item) : defaultValue;
+  } catch {
+    return defaultValue;
+  }
 };
 
 export const StateProvider = ({ children }) => {
-	const [selectedStatus, setSelectedStatus] = useState(
-		JSON.parse(localStorage.getItem('selectedStatus')) || []
-	);
-	const [selectedTypes, setSelectedTypes] = useState(
-		JSON.parse(localStorage.getItem('selectedTypes')) || []
-	);
-	const [currentEventIndex, setCurrentEventIndex] = useState(
-		JSON.parse(localStorage.getItem('currentEventIndex')) || 0
-	);
+  const [selectedStatus, setSelectedStatus] = useState(() => getLocal('selectedStatus', []));
+  const [selectedTypes, setSelectedTypes] = useState(() => getLocal('selectedTypes', []));
+  const [currentEventIndex, setCurrentEventIndex] = useState(() => getLocal('currentEventIndex', 0));
 
+  useEffect(() => {
+    localStorage.setItem('selectedStatus', JSON.stringify(selectedStatus));
+    localStorage.setItem('selectedTypes', JSON.stringify(selectedTypes));
+    localStorage.setItem('currentEventIndex', JSON.stringify(currentEventIndex));
+  }, [selectedStatus, selectedTypes, currentEventIndex]);
 
-	useEffect(() => {
-		localStorage.setItem('selectedStatus', JSON.stringify(selectedStatus));
-		localStorage.setItem('selectedTypes', JSON.stringify(selectedTypes));
-		localStorage.setItem('currentEventIndex', JSON.stringify(currentEventIndex));
-	}, [selectedStatus, selectedTypes, currentEventIndex]);
+  const toggleArrayItem = (arr, setArr) => item => {
+    setArr(prev => prev.includes(item) ? prev.filter(i => i !== item) : [...prev, item]);
+  };
 
-	const toggleStatus = (status) => {
-		setSelectedStatus((prev) =>
-			prev.includes(status)
-				? prev.filter((s) => s !== status)
-				: [...prev, status]
-		);
-	};
-
-	const toggleType = (type) => {
-		setSelectedTypes((prev) =>
-			prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
-		);
-	};
-
-	const setIndex = (index) => {
-		setCurrentEventIndex(index);
-	};
-
-	return (
-		<StateContext.Provider
-			value={{
-				selectedStatus,
-				selectedTypes,
-				toggleStatus,
-				toggleType,
-				currentEventIndex,
-				setIndex,
-			}}
-		>
-			{children}
-		</StateContext.Provider>
-	);
+  return (
+    <StateContext.Provider
+      value={{
+        selectedStatus,
+        selectedTypes,
+        toggleStatus: toggleArrayItem(selectedStatus, setSelectedStatus),
+        toggleType: toggleArrayItem(selectedTypes, setSelectedTypes),
+        currentEventIndex,
+        setIndex: setCurrentEventIndex,
+      }}
+    >
+      {children}
+    </StateContext.Provider>
+  );
 };
