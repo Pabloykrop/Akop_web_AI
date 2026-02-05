@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useStateContext } from './StateContext';
 
@@ -7,6 +7,20 @@ const STATUSES = ['Подтверждено', 'В процессе', 'Откло
 const VerifyPage = ({ events, setEvents }) => {
 	const { currentEventIndex, setIndex } = useStateContext();
 	const [currentIndex, setCurrentIndex] = useState(currentEventIndex);
+
+	useEffect(() => {
+		setCurrentIndex(currentEventIndex);
+	}, [currentEventIndex]);
+
+	useEffect(() => {
+		if (!events.length) return;
+		const maxIndex = events.length - 1;
+		const safeIndex = Math.min(currentIndex, maxIndex);
+		if (safeIndex !== currentIndex) {
+			setCurrentIndex(safeIndex);
+			setIndex(safeIndex);
+		}
+	}, [currentIndex, events.length, setIndex]);
 
 	const changeEventIndex = (delta) => {
 		const newIndex = Math.min(Math.max(currentIndex + delta, 0), events.length - 1);
